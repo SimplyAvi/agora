@@ -390,3 +390,404 @@ Agora succeeds if:
 Build a rough clickable prototype of one complete class period.
 Do not build the full platform yet.
 The prototype should prove the core feeling: teacher-controlled world, student decisions, Jeopardy-style learning feedback, money tally, and reward progress.
+
+## 21. MVP technology direction
+
+The MVP should be web-first so it can be shown online quickly and used by students on iPhone, Android, Chromebook, iPad, or laptop.
+A native iOS app can come later, after the classroom loop proves itself.
+
+Recommended MVP stack:
+
+- Frontend: Next.js or React web app.
+- Backend: Node.js API using Fastify or Express.
+- Realtime classroom updates: Socket.IO.
+- Database: PostgreSQL.
+- Hosting: one low-cost VPS for the first real online test.
+- HTTPS and routing: Caddy.
+- Deployment: Docker Compose.
+- Student access: QR code plus short join code fallback.
+- Teacher access: teacher login and teacher-owned sessions.
+- Media: pre-generated audio, slides, images, and short clips stored as files first.
+
+The key technology goal is to make Agora visible online for friends, teachers, and a small classroom pilot without committing to expensive infrastructure too early.
+
+## 22. Hosting options
+
+### Option A: local demo only
+
+Use a developer laptop to run the app locally.
+
+Best for:
+
+- Clicking through the concept.
+- Showing a fake classroom flow.
+- Testing teacher and student screens before paying for hosting.
+
+Cost:
+
+- $0 per month.
+
+Trade-offs:
+
+- Not reliable for real classroom use.
+- Not easy for outside people to access.
+- Harder to test QR joining from many devices.
+
+### Option B: single low-cost VPS
+
+Use one VPS to host the web app, API, realtime server, database, and small media files.
+
+Best for:
+
+- Sharing a real online link.
+- Testing with friends.
+- Running one teacher and one class session.
+- Proving QR join and live updates.
+
+Estimated cost:
+
+- About $5 to $12 per month for a small VPS.
+- Optional domain: about $10 to $15 per year.
+
+Trade-offs:
+
+- Lowest serious hosting cost.
+- Full control over the stack.
+- Requires server setup, security updates, backups, monitoring, and recovery planning.
+
+### Option C: managed free or cheap services
+
+Use Vercel, Firebase, Supabase, Render, or similar managed platforms.
+
+Best for:
+
+- Faster setup.
+- Less server maintenance.
+- Early experiments where vendor limits are acceptable.
+
+Estimated cost:
+
+- $0 per month at small scale if the free tiers are enough.
+- About $20 to $50+ per month once usage or reliability needs grow.
+
+Trade-offs:
+
+- Easier operations.
+- Less control.
+- Pricing and limits can become confusing.
+- Realtime and database usage may push the project into paid tiers.
+
+### Recommendation
+
+Use a single low-cost VPS for the first hosted MVP if the goal is to show Agora online and test it with a small group.
+Use managed services only if reducing maintenance matters more than the monthly cost.
+
+## 23. Online MVP architecture
+
+The first hosted MVP can run on one server:
+
+```text
+Teacher browser
+  -> HTTPS
+  -> Next.js teacher dashboard
+  -> Node.js API
+  -> PostgreSQL
+  -> Socket.IO classroom room
+
+Student phone/browser
+  -> QR code or short code
+  -> Student team screen
+  -> Socket.IO classroom room
+  -> Submit choices and answers
+
+Server media files
+  -> Audio narration
+  -> Sound effects
+  -> Slide images
+  -> Short videos
+```
+
+The teacher must be the authority for live classroom control.
+Students should never be able to trigger world events, change prices, edit scores, or control other teams.
+
+## 24. Teacher and student access model
+
+### Teacher
+
+Teachers should have accounts from the MVP stage because they create sessions and control the classroom.
+
+MVP teacher auth options:
+
+- Email and password.
+- Email magic link.
+- Demo-only password for early private tests.
+
+Later teacher auth options:
+
+- Google school login.
+- Microsoft school login.
+- School or district single sign-on.
+
+### Students
+
+Students should not need accounts in the first MVP.
+They should join the teacher's live session with a QR code or short code.
+
+MVP student flow:
+
+1. Teacher starts a session.
+2. App displays a QR code and join code.
+3. Student scans QR code or opens the URL manually.
+4. Student enters team name, nickname, or teacher-provided alias.
+5. Student joins a temporary classroom session.
+
+This keeps the MVP easier to test and reduces privacy complexity.
+For year-long reward tracking, the teacher can initially map team names or aliases outside the app.
+If the reward system becomes central, Agora can later add teacher-managed student aliases or school roster integration.
+
+## 25. Database choices
+
+### PostgreSQL on the VPS
+
+Recommended for the hosted MVP.
+
+Stores:
+
+- Teacher accounts.
+- Lesson packs.
+- Live sessions.
+- Teams.
+- Student choices.
+- Question answers.
+- Score tallies.
+- Reward progress.
+- Debrief results.
+
+Pros:
+
+- Production-shaped from the start.
+- Strong data model.
+- Easy to move later to managed Postgres.
+- Works well with a Node.js backend.
+
+Cons:
+
+- Requires backups and basic database maintenance.
+
+### SQLite for the earliest demo
+
+Possible for a very small prototype.
+
+Pros:
+
+- Simple.
+- Very cheap.
+- Good for local demos.
+
+Cons:
+
+- Not ideal for many simultaneous classroom writes.
+- Migration to Postgres likely later.
+
+### Managed database
+
+Use managed Postgres if the project needs less maintenance.
+
+Pros:
+
+- Backups and reliability are easier.
+- Less server administration.
+
+Cons:
+
+- Higher monthly cost.
+- More vendor dependency.
+
+## 26. Realtime classroom model
+
+Agora needs realtime updates so the teacher can run the room and students can react together.
+
+Recommended MVP approach:
+
+- Use Socket.IO rooms.
+- One room per classroom session.
+- Teacher events broadcast to all joined students.
+- Student choices submit to the server and update the teacher tally.
+- Server validates every action before applying it.
+
+Realtime events:
+
+- Session started.
+- Story scene launched.
+- Audio or slide cue shown.
+- Trading opened.
+- Trading frozen.
+- Question launched.
+- Answer submitted.
+- Explanation shown.
+- Market prices updated.
+- Team tally updated.
+- Debrief started.
+
+## 27. Security and privacy for MVP
+
+MVP security should be simple but serious.
+
+Required from the beginning:
+
+- HTTPS only.
+- Teacher authentication.
+- Expiring session codes.
+- QR codes tied to one session.
+- Server-side permission checks.
+- Students can only submit for their own temporary team.
+- Teachers control event triggers, prices, freezes, and final tallies.
+- Minimal student data collection.
+- No ads.
+- No student profiling for unrelated purposes.
+- Basic rate limits on joins and submissions.
+- Backups before any real classroom pilot.
+
+Avoid in MVP:
+
+- Real student accounts.
+- Real student names by default.
+- Public leaderboards across classrooms.
+- Sponsor tracking of students.
+- Live AI generation without teacher review.
+- Permanent storage of sensitive student behavior data.
+
+## 28. Media, voice, and lesson assets
+
+The app should support teaching moments before question slots.
+This can be audio, video, slides, images, animation, or a teacher-led prompt.
+
+MVP media approach:
+
+- Use pre-generated media files first.
+- Store small media files on the VPS disk for the first pilot.
+- Let lesson packs reference those files.
+- Avoid live media generation during class until cost and safety controls exist.
+
+Possible free or low-cost media sources:
+
+- Pixabay music and sound effects.
+- OpenGameArt music and sound effects.
+- Freesound sound effects.
+- Locally generated text-to-speech experiments such as Kokoro or Piper.
+- Open-source music generation experiments only after checking licenses.
+
+Important license rule:
+
+Every lesson asset should record its source, license, attribution requirements, and whether commercial or school use is allowed.
+
+## 29. MVP build slices
+
+### Slice 1: clickable online demo
+
+Goal:
+
+- Show friends and collaborators what Agora is.
+
+Features:
+
+- Public or password-protected web link.
+- Fake teacher dashboard.
+- Fake student screen.
+- One scripted lesson flow.
+- No database required beyond local mock data.
+
+### Slice 2: live small-group test
+
+Goal:
+
+- Test real teacher and student devices.
+
+Features:
+
+- Teacher login.
+- QR join.
+- Temporary teams.
+- One live session room.
+- Realtime story events.
+- 10 to 12 question slot.
+- Correct and incorrect answer explanations.
+- Money and point tally.
+- Session export.
+
+### Slice 3: full classroom pilot
+
+Goal:
+
+- Run with 25 to 35 students.
+
+Features:
+
+- More reliable hosting.
+- Backups.
+- Better teacher controls.
+- Multiple teams.
+- Improved tally board.
+- Lesson pack editor or configuration file.
+- Basic admin review.
+
+### Slice 4: school pilot
+
+Goal:
+
+- Multiple teachers or classes.
+
+Features:
+
+- Admin dashboard.
+- Teacher management.
+- Reward ledger.
+- Standards reporting.
+- Privacy and compliance review.
+- Better media storage.
+- Optional managed database.
+
+## 30. iOS and mobile deployment
+
+Do not start with native iOS unless the first goal is App Store presence.
+For MVP testing, browser access is better.
+
+Browser-first advantages:
+
+- Works on iPhone.
+- Works on Android.
+- Works on Chromebook.
+- Works on school laptops.
+- Students join by QR code or short code.
+- No App Store review.
+- No Apple Developer Program required.
+
+Native iOS later:
+
+- Apple Developer Program costs about $99 per year.
+- TestFlight can support external testing later.
+- App Store review adds process overhead.
+- App Clips could be useful later for instant QR-based joining on iPhones.
+
+Recommendation:
+
+Build Agora as a mobile-friendly web app first.
+Consider native iOS only after the classroom MVP proves that students and teachers want the experience.
+
+## 31. Technical open questions
+
+- Should the first online demo be public to anyone with the link or password-protected?
+- Is one low-cost VPS the preferred first hosted environment?
+- Should the first backend use Postgres immediately or SQLite for a throwaway demo?
+- Should students be fully anonymous by session or use teacher-managed aliases?
+- Should year-long rewards be tracked inside Agora from the beginning or later?
+- Should media be curated lesson-pack assets first or teacher uploads first?
+- Should the first prototype include real realtime multiplayer or fake it for demo purposes?
+- What is the first pilot size: friends only, 5 to 15 students, or a full classroom?
+
+## 32. Technical recommendation
+
+For the next version, build a web-first hosted MVP on one low-cost VPS.
+Use teacher login, QR session join, temporary student teams, Socket.IO, PostgreSQL, pre-generated media, and a single scripted lesson.
+
+This is the best balance between cost, control, and actually letting people test Agora online.
