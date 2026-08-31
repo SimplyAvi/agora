@@ -53,7 +53,6 @@ export function RewardTier({
         border: `1px solid ${locked ? "var(--border-warm)" : "var(--border-hairline)"}`,
         borderRadius: "var(--radius-lg)",
         boxShadow: locked ? "none" : "var(--shadow-card)",
-        opacity: locked ? 0.72 : 1,
         ...style,
       }}
     >
@@ -67,7 +66,7 @@ export function RewardTier({
             height: 34,
             borderRadius: "50%",
             background: t.color,
-            color: "#fff",
+            color: "var(--ink-900)",
             animation: locked ? undefined : "ds-float 2.4s var(--ease-standard) infinite",
           }}
         >

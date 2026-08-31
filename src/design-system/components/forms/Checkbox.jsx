@@ -27,7 +27,7 @@ export function Checkbox({ checked, onChange, label, description, disabled, styl
           background: checked ? "var(--accent)" : "var(--surface-card)",
           border: `1px solid ${checked ? "var(--accent)" : "var(--border-default)"}`,
           borderRadius: "var(--radius-xs)",
-          color: "#fff",
+          color: checked ? "var(--text-on-accent)" : "var(--text-muted)",
           boxShadow: checked ? "none" : "var(--shadow-inset-sunken)",
           transition: "var(--transition-control)",
         }}

@@ -54,12 +54,16 @@ export function Stepper({
                 borderRadius: "50%",
                 font: "var(--text-caption)",
                 background: done
-                  ? "var(--verdigris-600)"
+                  ? "var(--success)"
                   : active
                     ? "var(--accent)"
                     : "var(--surface-card)",
-                color: done || active ? "#fff" : "var(--text-subtle)",
-                border: `1px solid ${done ? "var(--verdigris-600)" : active ? "var(--accent)" : "var(--border-default)"}`,
+                color: done
+                  ? "var(--text-inverse)"
+                  : active
+                    ? "var(--text-on-accent)"
+                    : "var(--text-subtle)",
+                border: `1px solid ${done ? "var(--success)" : active ? "var(--accent)" : "var(--border-default)"}`,
               }}
             >
               {done ? <Icon name="check" size={12} /> : i + 1}

@@ -222,7 +222,8 @@
 }
 
 .timeline-item.is-active .timeline-number {
-  background: var(--brass-500);
+  background: var(--accent);
+  color: var(--text-on-accent);
 }
 
 .choice-card {
@@ -297,7 +298,7 @@
   height: 62px;
   border-radius: 18px;
   background: var(--surface-card);
-  color: var(--brass-600);
+  color: var(--brass-700);
   font: var(--text-title-2);
 }
 

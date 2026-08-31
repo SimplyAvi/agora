@@ -12,7 +12,7 @@ const TONES = {
   danger: ["var(--danger-soft)", "var(--terracotta-700)"],
   warning: ["var(--warning-soft)", "var(--brass-700)"],
   info: ["var(--info-soft)", "var(--indigo-600)"],
-  live: ["var(--terracotta-600)", "#fff"],
+  live: ["var(--terracotta-700)", "var(--text-inverse)"],
 };
 
 export function Badge({ children, tone = "neutral", icon, dot, style, ...rest }) {

@@ -76,13 +76,18 @@ export function ChoiceOption({
           font: "var(--text-tally-sm)",
           fontSize: 14,
           background: correct
-            ? "var(--verdigris-600)"
+            ? "var(--success)"
             : wrong
-              ? "var(--terracotta-600)"
+              ? "var(--danger)"
               : selected
                 ? "var(--accent)"
                 : "var(--surface-sunken)",
-          color: correct || wrong || selected ? "#fff" : "var(--text-muted)",
+          color:
+            correct || wrong
+              ? "var(--text-inverse)"
+              : selected
+                ? "var(--text-on-accent)"
+                : "var(--text-muted)",
           animation: anim,
         }}
       >

@@ -33,7 +33,7 @@ export function Tabs({ items = [], value, onChange, variant = "underline", style
               padding: pill ? "6px 12px" : "0 0 10px",
               font: "var(--text-heading)",
               fontSize: 14,
-              color: on ? "var(--text-strong)" : "var(--text-subtle)",
+              color: on ? "var(--text-strong)" : "var(--text-muted)",
               background: pill && on ? "var(--surface-card)" : "transparent",
               border: "none",
               borderRadius: pill ? "var(--radius-sm)" : 0,
@@ -49,7 +49,7 @@ export function Tabs({ items = [], value, onChange, variant = "underline", style
             {it.count != null && (
               <span
                 className="ds-tabular"
-                style={{ font: "var(--text-caption)", color: "var(--text-subtle)" }}
+                style={{ font: "var(--text-caption)", color: "var(--text-muted)" }}
               >
                 {it.count}
               </span>

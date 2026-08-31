@@ -54,9 +54,9 @@
   --text-body: var(--ink-800);
   --text-strong: var(--ink-900);
   --text-muted: var(--ink-600);
-  --text-subtle: var(--ink-500);
+  --text-subtle: #596a7a;
   --text-inverse: var(--parchment-50);
-  --text-on-accent: #fff;
+  --text-on-accent: var(--ink-900);
   --text-link: var(--indigo-600);
   --text-link-hover: var(--indigo-500);
   --border-hairline: var(--ink-200);
@@ -71,18 +71,18 @@
   /* Game economy semantics - one currency, one color, everywhere */
   --money: var(--brass-600);
   --money-soft: var(--brass-100);
-  --debt: var(--terracotta-600);
+  --debt: var(--terracotta-700);
   --debt-soft: var(--terracotta-100);
-  --knowledge: var(--verdigris-600);
+  --knowledge: var(--verdigris-700);
   --knowledge-soft: var(--verdigris-100);
   --collab: var(--indigo-500);
   --collab-soft: var(--indigo-100);
   --insight: var(--plum-500);
   --insight-soft: var(--plum-100);
   /* Feedback */
-  --success: var(--verdigris-600);
+  --success: var(--verdigris-700);
   --success-soft: var(--verdigris-100);
-  --danger: var(--terracotta-600);
+  --danger: var(--terracotta-700);
   --danger-soft: var(--terracotta-100);
   --warning: var(--brass-600);
   --warning-soft: var(--brass-100);

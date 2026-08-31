@@ -7,24 +7,42 @@ const SIZES = {
   lg: { h: "var(--control-h-lg)", px: 20, font: "var(--text-body-lg)", icon: 19, gap: 9 },
 };
 
+const DEFAULT_TONE_SKIN = {
+  accent: "var(--accent)",
+  accentHover: "var(--accent-hover)",
+  accentText: "var(--text-on-accent)",
+  soft: "var(--accent-soft)",
+  softText: "var(--brass-700)",
+};
+
+const TONE_SKINS = {
+  default: DEFAULT_TONE_SKIN,
+  money: {
+    accent: "var(--money)",
+    accentHover: "var(--money)",
+    accentText: "var(--text-on-accent)",
+    soft: "var(--money-soft)",
+    softText: "var(--brass-700)",
+  },
+  danger: {
+    accent: "var(--danger)",
+    accentHover: "var(--danger)",
+    accentText: "var(--text-inverse)",
+    soft: "var(--danger-soft)",
+    softText: "var(--danger)",
+  },
+  knowledge: {
+    accent: "var(--knowledge)",
+    accentHover: "var(--knowledge)",
+    accentText: "var(--text-inverse)",
+    soft: "var(--knowledge-soft)",
+    softText: "var(--knowledge)",
+  },
+};
+
 function skin(variant, tone) {
-  const accent =
-    tone === "money"
-      ? "var(--money)"
-      : tone === "danger"
-        ? "var(--danger)"
-        : tone === "knowledge"
-          ? "var(--knowledge)"
-          : "var(--accent)";
-  const accentHover = tone === "default" ? "var(--accent-hover)" : accent;
-  const soft =
-    tone === "money"
-      ? "var(--money-soft)"
-      : tone === "danger"
-        ? "var(--danger-soft)"
-        : tone === "knowledge"
-          ? "var(--knowledge-soft)"
-          : "var(--accent-soft)";
+  const toneSkin = TONE_SKINS[tone] || DEFAULT_TONE_SKIN;
+
   switch (variant) {
     case "secondary":
       return {
@@ -43,7 +61,13 @@ function skin(variant, tone) {
         hoverBd: "transparent",
       };
     case "soft":
-      return { bg: soft, fg: accent, bd: "transparent", hoverBg: soft, hoverBd: accent };
+      return {
+        bg: toneSkin.soft,
+        fg: toneSkin.softText,
+        bd: "transparent",
+        hoverBg: toneSkin.soft,
+        hoverBd: toneSkin.softText,
+      };
     case "inverse":
       return {
         bg: "var(--surface-inverse)",
@@ -54,11 +78,11 @@ function skin(variant, tone) {
       };
     default:
       return {
-        bg: accent,
-        fg: "var(--text-on-accent)",
-        bd: accent,
-        hoverBg: accentHover,
-        hoverBd: accentHover,
+        bg: toneSkin.accent,
+        fg: toneSkin.accentText,
+        bd: toneSkin.accent,
+        hoverBg: toneSkin.accentHover,
+        hoverBd: toneSkin.accentHover,
       };
   }
 }
