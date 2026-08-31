@@ -134,7 +134,7 @@ function SceneStage({ scene, activeQuestion, paused = false }) {
           <h3>{scene.mediaType}</h3>
           <p>{scene.soundCue}</p>
           <Button
-            onClick={() => setMediaPlayed((value) => !value)}
+            onClick={() => setMediaPlayed(true)}
             size="sm"
             iconLeft={mediaPlayed ? "rotate-ccw" : "play"}
           >
@@ -403,8 +403,9 @@ function StudentPlay({
   setQuestionAnswers,
   marketMoves,
   setMarketMoves,
+  joined,
+  setJoined,
 }) {
-  const [joined, setJoined] = useState(false);
   const [joinCodeInput, setJoinCodeInput] = useState(JOIN_CODE);
   const [joinMessage, setJoinMessage] = useState("");
   const [roundKey, setRoundKey] = useState(0);
@@ -929,6 +930,7 @@ export default function App() {
   const [playerTally, setPlayerTally] = useState(initialPlayerTally);
   const [questionAnswers, setQuestionAnswers] = useState({});
   const [marketMoves, setMarketMoves] = useState({});
+  const [joined, setJoined] = useState(false);
 
   const activeViewContent = {
     teacher: (
@@ -959,6 +961,8 @@ export default function App() {
         setQuestionAnswers={setQuestionAnswers}
         marketMoves={marketMoves}
         setMarketMoves={setMarketMoves}
+        joined={joined}
+        setJoined={setJoined}
       />
     ),
     principal: <PrincipalOverview />,

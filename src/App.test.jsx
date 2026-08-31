@@ -123,6 +123,32 @@ describe("Agora MVP app", () => {
     expect(screen.getByText("230 / 2,000")).toBeInTheDocument();
   });
 
+  it("keeps the teaching moment played when the Team replays it", () => {
+    render(<App />);
+    joinStudentPlay();
+
+    fireEvent.click(screen.getByRole("button", { name: /Play teaching moment/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Replay moment/i }));
+
+    expect(screen.getByRole("button", { name: /Replay moment/i })).toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: /Play teaching moment/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("keeps the Team joined when the demo switches views", () => {
+    render(<App />);
+    joinStudentPlay();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Principal overview/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /Student play/i }));
+
+    expect(screen.getByLabelText(/Student team play screen/i)).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: /Join the classroom session/i }),
+    ).not.toBeInTheDocument();
+  });
+
   it("starts each scene with its teaching moment unplayed", () => {
     render(<App />);
     joinStudentPlay();
