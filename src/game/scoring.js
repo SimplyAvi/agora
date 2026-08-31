@@ -176,9 +176,9 @@ export function formatSignedDelta(delta = {}) {
         insight: "insight",
         yearTokens: "year tokens",
       }[key];
-      const prefix = value > 0 ? "+" : "";
+      const sign = value > 0 ? "+" : "-";
       const currency = key === "cash" || key === "debt" || key === "assetValue" ? "$" : "";
-      return `${prefix}${currency}${value.toLocaleString("en-US")} ${label}`;
+      return `${sign}${currency}${Math.abs(value).toLocaleString("en-US")} ${label}`;
     })
     .join(", ");
 }

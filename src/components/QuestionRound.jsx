@@ -11,13 +11,18 @@ export function QuestionRound({
   index,
   total,
   tally,
+  answer,
+  paused = false,
   onAnswered,
   onNext,
   compact = false,
 }) {
-  const [selected, setSelected] = useState("");
-  const [revealed, setRevealed] = useState(false);
-  const [lastResult, setLastResult] = useState(null);
+  const [selected, setSelected] = useState(answer?.choiceId ?? "");
+  const [revealed, setRevealed] = useState(Boolean(answer));
+  const [lastResult, setLastResult] = useState(
+    answer ? { isCorrect: answer.isCorrect, delta: answer.delta } : null,
+  );
+  const [scoredEarlier] = useState(Boolean(answer));
 
   const rationale = useMemo(
     () => Object.fromEntries(question.choices.map((choice) => [choice.id, choice.explanation])),
@@ -36,7 +41,7 @@ export function QuestionRound({
   const preview = selected ? questionFeedback(question, selected) : null;
 
   function revealAnswer() {
-    if (!selected || revealed) {
+    if (!selected || revealed || paused) {
       return;
     }
 
@@ -57,10 +62,22 @@ export function QuestionRound({
         revealed={revealed}
         correct={question.correctChoiceId}
         rationale={rationale}
-        onSelect={setSelected}
+        onSelect={paused ? undefined : setSelected}
         reward={`+${question.reward.correctDelta.knowledge ?? 0} knowledge`}
         style={compact ? { padding: "var(--space-6)" } : undefined}
       />
+
+      {paused ? (
+        <Callout tone="warning" title="Round paused">
+          The Game Master paused the room. Answers unlock when the round resumes.
+        </Callout>
+      ) : null}
+
+      {scoredEarlier ? (
+        <Callout tone="info" title="Already scored">
+          This Team already locked an answer for this question, so its rewards are counted once.
+        </Callout>
+      ) : null}
 
       {!revealed && question.hint ? (
         <Callout tone="insight" title="Hint available">
@@ -72,7 +89,7 @@ export function QuestionRound({
       <div className="inline-actions">
         <Button
           onClick={revealAnswer}
-          disabled={!selected || revealed}
+          disabled={!selected || revealed || paused}
           iconLeft="check"
           tone="knowledge"
         >

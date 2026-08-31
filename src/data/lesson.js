@@ -1,5 +1,22 @@
 export const JOIN_CODE = "RIDE42";
 
+const DEFAULT_ACCESS_URL = "agora.school/join";
+
+function resolveAccessUrl() {
+  const configured = import.meta.env?.VITE_AGORA_PUBLIC_BASE_URL;
+
+  if (typeof configured !== "string" || configured.trim() === "") {
+    return DEFAULT_ACCESS_URL;
+  }
+
+  return `${configured
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/^https?:\/\//, "")}/join`;
+}
+
+export const accessUrl = resolveAccessUrl();
+
 export const scenario = {
   id: "american-revolution-warning-ride",
   title: "American Revolution warning ride",
@@ -7,7 +24,7 @@ export const scenario = {
   gradeBand: "Grades 5 to 8, adaptable for upper elementary through high school",
   subject: "U.S. history",
   length: "45 minute class period",
-  accessUrl: "agora.school/join",
+  accessUrl,
   learningObjectives: [
     "Explain how communication networks shaped colonial resistance in 1775.",
     "Compare how different groups might respond to the same urgent news.",

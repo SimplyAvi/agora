@@ -6,6 +6,7 @@ import {
   applyMarketAction,
   calculateTeamScore,
   canApplyMarketAction,
+  formatSignedDelta,
   getRewardProgress,
   questionFeedback,
 } from "./scoring.js";
@@ -112,5 +113,19 @@ describe("reward tier progress", () => {
     expect(progress.next.name).toBe("Silver");
     expect(progress.nextTarget).toBe(500);
     expect(progress.progress).toBeGreaterThan(0);
+  });
+});
+
+describe("signed delta formatting", () => {
+  it("keeps the currency symbol after the sign for negative money values", () => {
+    expect(formatSignedDelta({ cash: -1200, assetValue: 170, yearTokens: 5 })).toBe(
+      "-$1,200 cash, +$170 assets, +5 year tokens",
+    );
+  });
+
+  it("signs non-money values and drops zero entries", () => {
+    expect(formatSignedDelta({ knowledge: -3, collaboration: 0, insight: 2 })).toBe(
+      "-3 knowledge, +2 insight",
+    );
   });
 });

@@ -45,6 +45,9 @@ const VIEW_TABS = [
   { value: "tech", label: "Tech notes", icon: "settings" },
 ];
 
+const REWARD_TIER_FLOORS = rewardTiers.map((tier) => tier.min);
+const REWARD_TOKEN_CEILING = REWARD_TIER_FLOORS[REWARD_TIER_FLOORS.length - 1];
+
 function clampIndex(index, length) {
   if (index < 0) return length - 1;
   if (index >= length) return 0;
@@ -99,14 +102,22 @@ function SurfaceIntro({ onOpenTeacher, onOpenStudent }) {
   );
 }
 
-function SceneStage({ scene, activeQuestion, mediaPlayed, onPlayMedia }) {
+function SceneStage({ scene, activeQuestion, mediaPlayed, onPlayMedia, paused = false }) {
   return (
     <section className="scene-stage">
       <div className="inline-actions" style={{ justifyContent: "space-between" }}>
-        <Badge tone="live" dot>
-          {scene.eyebrow}
-        </Badge>
-        <Timer seconds={mediaPlayed ? 45 : 90} total={90} size="md" paused={!mediaPlayed} />
+        <div className="inline-actions">
+          <Badge tone="live" dot>
+            {scene.eyebrow}
+          </Badge>
+          {paused ? <Badge tone="warning">Paused by the Game Master</Badge> : null}
+        </div>
+        <Timer
+          seconds={mediaPlayed ? 45 : 90}
+          total={90}
+          size="md"
+          paused={paused || !mediaPlayed}
+        />
       </div>
       <div>
         <h2>{scene.title}</h2>
@@ -252,6 +263,7 @@ function TeacherConsole({
             activeQuestion={activeQuestion}
             mediaPlayed={mediaPlayed}
             onPlayMedia={() => setMediaPlayed((value) => !value)}
+            paused={paused}
           />
         </Card>
 
@@ -384,8 +396,11 @@ function StudentPlay({
   activeQuestionIndex,
   setActiveQuestionIndex,
   frozen,
+  paused,
   playerTally,
   setPlayerTally,
+  questionAnswers,
+  setQuestionAnswers,
 }) {
   const [joined, setJoined] = useState(false);
   const [joinCodeInput, setJoinCodeInput] = useState(JOIN_CODE);
@@ -408,6 +423,11 @@ function StudentPlay({
   }
 
   function chooseMarket(action) {
+    if (paused) {
+      setMarketMessage("The Game Master paused the room. Choices reopen on resume.");
+      return;
+    }
+
     const result = applyMarketAction(playerTally, action);
     setMarketMessage(
       result.applied
@@ -419,6 +439,24 @@ function StudentPlay({
 
   function nextQuestion() {
     setActiveQuestionIndex((index) => clampIndex(index + 1, questions.length));
+  }
+
+  function recordAnswer(result) {
+    setQuestionAnswers((current) => ({
+      ...current,
+      [activeQuestion.id]: {
+        choiceId: result.selectedChoice?.id ?? "",
+        isCorrect: result.isCorrect,
+        delta: result.delta,
+      },
+    }));
+    setPlayerTally(result.tally);
+  }
+
+  function resetTeam() {
+    setPlayerTally(initialPlayerTally);
+    setQuestionAnswers({});
+    setMarketMessage("No market choice locked yet.");
   }
 
   if (!joined) {
@@ -478,6 +516,7 @@ function StudentPlay({
           activeQuestion={activeQuestion}
           mediaPlayed={mediaPlayed}
           onPlayMedia={() => setMediaPlayed((value) => !value)}
+          paused={paused}
         />
 
         <Card eyebrow="Team roles" title="Discuss before you lock">
@@ -507,8 +546,8 @@ function StudentPlay({
           eyebrow="Market choices"
           title="Choose one move"
           actions={
-            <Badge tone={frozen ? "warning" : "live"} dot={!frozen}>
-              {frozen ? "Frozen" : "Open"}
+            <Badge tone={frozen || paused ? "warning" : "live"} dot={!frozen && !paused}>
+              {paused ? "Paused" : frozen ? "Frozen" : "Open"}
             </Badge>
           }
         >
@@ -539,7 +578,7 @@ function StudentPlay({
                   <p className="small-copy">{action.description}</p>
                   <Button
                     onClick={() => chooseMarket(action)}
-                    disabled={frozen || !allowed}
+                    disabled={frozen || paused || !allowed}
                     size="sm"
                     variant={allowed ? "primary" : "secondary"}
                     tone={action.category === "Debt" ? "danger" : "default"}
@@ -561,23 +600,27 @@ function StudentPlay({
           index={activeQuestionIndex + 1}
           total={questions.length}
           tally={playerTally}
-          onAnswered={(result) => setPlayerTally(result.tally)}
+          answer={questionAnswers[activeQuestion.id]}
+          paused={paused}
+          onAnswered={recordAnswer}
           onNext={nextQuestion}
         />
 
         <Card eyebrow="Reward progress" title="Year token path">
           <ProgressBar
             value={playerTally.yearTokens}
-            max={rewardProgress.nextTarget || 2000}
+            max={REWARD_TOKEN_CEILING}
             tone="insight"
             label={`${rewardProgress.current.name} tier`}
             valueLabel={`${playerTally.yearTokens} year tokens`}
-            segments={[250, 500, 900, 1400, 2000]}
+            segments={REWARD_TIER_FLOORS}
           />
           <p className="small-copy">
             Current tier: <strong>{rewardProgress.current.name}</strong>. Next target:{" "}
             {rewardProgress.next
-              ? `${rewardProgress.next.name} at ${rewardProgress.next.min}`
+              ? `${rewardProgress.next.name} at ${rewardProgress.next.min}, ${Math.round(
+                  rewardProgress.progress,
+                )}% of the way there`
               : "top tier reached"}
             .
           </p>
@@ -591,11 +634,7 @@ function StudentPlay({
             >
               Next scene
             </Button>
-            <Button
-              onClick={() => setPlayerTally(initialPlayerTally)}
-              variant="ghost"
-              iconLeft="rotate-ccw"
-            >
+            <Button onClick={resetTeam} variant="ghost" iconLeft="rotate-ccw">
               Reset Team
             </Button>
           </div>
@@ -874,6 +913,7 @@ export default function App() {
   const [frozen, setFrozen] = useState(false);
   const [paused, setPaused] = useState(false);
   const [playerTally, setPlayerTally] = useState(initialPlayerTally);
+  const [questionAnswers, setQuestionAnswers] = useState({});
 
   const activeViewContent = {
     teacher: (
@@ -897,8 +937,11 @@ export default function App() {
         activeQuestionIndex={activeQuestionIndex}
         setActiveQuestionIndex={setActiveQuestionIndex}
         frozen={frozen}
+        paused={paused}
         playerTally={playerTally}
         setPlayerTally={setPlayerTally}
+        questionAnswers={questionAnswers}
+        setQuestionAnswers={setQuestionAnswers}
       />
     ),
     principal: <PrincipalOverview />,

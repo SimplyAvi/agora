@@ -100,6 +100,9 @@ Copy `.env.example` if you need local public URL placeholders:
 cp .env.example .env.local
 ```
 
+`VITE_AGORA_PUBLIC_BASE_URL` sets the join URL shown on the Teacher console QR and join-code
+panels. Leave it unset to keep the default `agora.school/join` demo string.
+
 Do not commit real secrets. Keep API keys, tokens, database URLs, and service credentials out of code and committed files. The current MVP does not require secrets.
 
 ## Demo walkthrough
