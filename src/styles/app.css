@@ -310,6 +310,9 @@
 .join-input {
   min-height: 46px;
   padding: 0 var(--space-6);
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
   border: 1px solid var(--border-default);
   border-radius: var(--radius-pill);
   background: var(--surface-card);
