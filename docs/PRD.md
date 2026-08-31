@@ -75,7 +75,7 @@ Possible student actions:
 
 - Invest in colonial printers.
 - Buy militia supplies.
-- Hold risky trade contracts.
+- Hold harbor shipping contracts.
 - Borrow money from the bank.
 - Save cash and wait for more information.
 

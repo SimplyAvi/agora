@@ -123,17 +123,33 @@ describe("Agora MVP app", () => {
     expect(screen.getByText("230 / 2,000")).toBeInTheDocument();
   });
 
-  it("keeps the teaching moment played when the Team replays it", () => {
+  it("counts each play of the teaching moment instead of unplaying it", () => {
     render(<App />);
     joinStudentPlay();
 
     fireEvent.click(screen.getByRole("button", { name: /Play teaching moment/i }));
+
+    expect(screen.getByText(/Narration played 1 time in this scene/i)).toBeInTheDocument();
+
     fireEvent.click(screen.getByRole("button", { name: /Replay moment/i }));
 
-    expect(screen.getByRole("button", { name: /Replay moment/i })).toBeInTheDocument();
+    expect(screen.getByText(/Narration played 2 times in this scene/i)).toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: /Play teaching moment/i }),
     ).not.toBeInTheDocument();
+  });
+
+  it("shares the played teaching moment between the Teacher stage and Student play", () => {
+    render(<App />);
+    joinStudentPlay();
+
+    fireEvent.click(screen.getByRole("tab", { name: /Teacher console/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Play teaching moment/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Project Student view/i }));
+
+    expect(screen.getByLabelText(/Student team play screen/i)).toBeInTheDocument();
+    expect(screen.getByText(/Narration played 1 time in this scene/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Replay moment/i })).toBeInTheDocument();
   });
 
   it("keeps the Team joined when the demo switches views", () => {

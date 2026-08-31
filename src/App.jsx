@@ -103,8 +103,8 @@ function SurfaceIntro({ onOpenTeacher, onOpenStudent }) {
   );
 }
 
-function SceneStage({ scene, activeQuestion, paused = false }) {
-  const [mediaPlayed, setMediaPlayed] = useState(false);
+function SceneStage({ scene, activeQuestion, paused = false, plays = 0, onPlay }) {
+  const mediaPlayed = plays > 0;
 
   return (
     <section className="scene-stage">
@@ -133,11 +133,12 @@ function SceneStage({ scene, activeQuestion, paused = false }) {
         <div>
           <h3>{scene.mediaType}</h3>
           <p>{scene.soundCue}</p>
-          <Button
-            onClick={() => setMediaPlayed(true)}
-            size="sm"
-            iconLeft={mediaPlayed ? "rotate-ccw" : "play"}
-          >
+          {mediaPlayed ? (
+            <p className="small-copy">
+              Narration played {plays} {plays === 1 ? "time" : "times"} in this scene.
+            </p>
+          ) : null}
+          <Button onClick={onPlay} size="sm" iconLeft={mediaPlayed ? "rotate-ccw" : "play"}>
             {mediaPlayed ? "Replay moment" : "Play teaching moment"}
           </Button>
         </div>
@@ -163,6 +164,8 @@ function TeacherConsole({
   paused,
   setPaused,
   playerTally,
+  scenePlays,
+  onPlayScene,
 }) {
   const [selectedTeamId, setSelectedTeamId] = useState(teams[0].id);
   const activeScene = scenes[activeSceneIndex];
@@ -260,10 +263,11 @@ function TeacherConsole({
             </Button>
           </div>
           <SceneStage
-            key={activeScene.id}
             scene={activeScene}
             activeQuestion={activeQuestion}
             paused={paused}
+            plays={scenePlays[activeScene.id] ?? 0}
+            onPlay={() => onPlayScene(activeScene.id)}
           />
         </Card>
 
@@ -405,6 +409,8 @@ function StudentPlay({
   setMarketMoves,
   joined,
   setJoined,
+  scenePlays,
+  onPlayScene,
 }) {
   const [joinCodeInput, setJoinCodeInput] = useState(JOIN_CODE);
   const [joinMessage, setJoinMessage] = useState("");
@@ -522,10 +528,11 @@ function StudentPlay({
         </Card>
 
         <SceneStage
-          key={activeScene.id}
           scene={activeScene}
           activeQuestion={activeQuestion}
           paused={paused}
+          plays={scenePlays[activeScene.id] ?? 0}
+          onPlay={() => onPlayScene(activeScene.id)}
         />
 
         <Card eyebrow="Team roles" title="Discuss before you lock">
@@ -931,6 +938,11 @@ export default function App() {
   const [questionAnswers, setQuestionAnswers] = useState({});
   const [marketMoves, setMarketMoves] = useState({});
   const [joined, setJoined] = useState(false);
+  const [scenePlays, setScenePlays] = useState({});
+
+  function playScene(sceneId) {
+    setScenePlays((current) => ({ ...current, [sceneId]: (current[sceneId] ?? 0) + 1 }));
+  }
 
   const activeViewContent = {
     teacher: (
@@ -945,6 +957,8 @@ export default function App() {
         paused={paused}
         setPaused={setPaused}
         playerTally={playerTally}
+        scenePlays={scenePlays}
+        onPlayScene={playScene}
       />
     ),
     student: (
@@ -963,6 +977,8 @@ export default function App() {
         setMarketMoves={setMarketMoves}
         joined={joined}
         setJoined={setJoined}
+        scenePlays={scenePlays}
+        onPlayScene={playScene}
       />
     ),
     principal: <PrincipalOverview />,
