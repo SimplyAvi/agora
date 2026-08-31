@@ -55,7 +55,7 @@ export function Radio({
       {(label || description) && (
         <span style={{ display: "flex", flexDirection: "column", gap: 2 }}>
           {label && (
-            <span style={{ font: "var(--text-body)", color: "var(--text-strong)" }}>
+            <span style={{ font: "var(--text-body-md)", color: "var(--text-strong)" }}>
               {label}
             </span>
           )}

@@ -33,7 +33,7 @@ export function Select({
           width: "100%",
           height: h,
           padding: "0 34px 0 12px",
-          font: size === "lg" ? "var(--text-body-lg)" : "var(--text-body)",
+          font: size === "lg" ? "var(--text-body-lg)" : "var(--text-body-md)",
           color: value ? "var(--text-strong)" : "var(--text-subtle)",
           background: disabled ? "var(--surface-muted)" : "var(--surface-card)",
           border: `1px solid ${invalid ? "var(--danger)" : focus ? "var(--focus-ring)" : "var(--border-default)"}`,

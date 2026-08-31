@@ -37,11 +37,8 @@ export function TeamRow({
           : undefined
       }
       {...rest}
+      className="ds-team-row"
       style={{
-        display: "grid",
-        gridTemplateColumns: "minmax(140px,1.4fr) repeat(3, minmax(72px,.8fr)) auto",
-        alignItems: "center",
-        gap: "var(--space-6)",
         padding: "var(--space-5) var(--space-6)",
         background: selected ? "var(--accent-soft)" : "var(--surface-card)",
         border: `1px solid ${selected ? "var(--brass-400)" : "var(--border-hairline)"}`,
@@ -51,80 +48,84 @@ export function TeamRow({
         ...style,
       }}
     >
-      <div
-        style={{ display: "flex", alignItems: "center", gap: "var(--space-5)", minWidth: 0 }}
-      >
-        <span
-          style={{
-            width: 8,
-            height: 28,
-            flex: "0 0 auto",
-            borderRadius: "var(--radius-pill)",
-            background: color,
-          }}
-        />
-        <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
+      <div className="ds-team-row-layout">
+        <div
+          className="ds-team-row-identity"
+          style={{ display: "flex", alignItems: "center", gap: "var(--space-5)", minWidth: 0 }}
+        >
           <span
             style={{
-              font: "var(--text-heading)",
-              fontSize: 14,
-              color: "var(--text-strong)",
-              overflow: "hidden",
-              textOverflow: "ellipsis",
-              whiteSpace: "nowrap",
+              width: 8,
+              height: 28,
+              flex: "0 0 auto",
+              borderRadius: "var(--radius-pill)",
+              background: color,
             }}
-          >
-            {name}
-          </span>
-          {members != null && (
+          />
+          <div style={{ display: "flex", flexDirection: "column", minWidth: 0 }}>
             <span
               style={{
-                display: "inline-flex",
-                alignItems: "center",
-                gap: 4,
-                font: "var(--text-caption)",
-                color: "var(--text-subtle)",
+                font: "var(--text-heading)",
+                fontSize: 14,
+                color: "var(--text-strong)",
+                overflow: "hidden",
+                textOverflow: "ellipsis",
+                whiteSpace: "nowrap",
               }}
             >
-              <Icon name="users" size={11} />
-              {members} students
+              {name}
             </span>
+            {members != null && (
+              <span
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  font: "var(--text-caption)",
+                  color: "var(--text-subtle)",
+                }}
+              >
+                <Icon name="users" size={11} />
+                {members} students
+              </span>
+            )}
+          </div>
+        </div>
+        <div className="ds-team-row-metrics">
+          {[
+            ["coins", cash, "var(--money)", "$"],
+            ["landmark", debt, "var(--debt)", "$"],
+            ["graduation-cap", knowledge, "var(--knowledge)", ""],
+          ].map(([ic, v, col, pre]) => (
+            <div
+              key={ic}
+              style={{ display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}
+            >
+              <Icon name={ic} size={13} style={{ color: col }} />
+              <span
+                className="ds-tabular"
+                style={{
+                  font: "var(--text-tally-sm)",
+                  fontSize: 14,
+                  color: v == null ? "var(--text-subtle)" : "var(--text-strong)",
+                }}
+              >
+                {v == null ? "-" : `${pre}${fmt(v)}`}
+              </span>
+            </div>
+          ))}
+        </div>
+        <div
+          className="ds-team-row-status"
+          style={{ display: "flex", alignItems: "center", gap: "var(--space-4)" }}
+        >
+          {status && (
+            <Badge tone={status.tone || "neutral"} dot={status.dot}>
+              {status.label}
+            </Badge>
           )}
+          {actions}
         </div>
-      </div>
-      {[
-        ["coins", cash, "var(--money)", "$"],
-        ["landmark", debt, "var(--debt)", "$"],
-        ["graduation-cap", knowledge, "var(--knowledge)", ""],
-      ].map(([ic, v, col, pre]) => (
-        <div key={ic} style={{ display: "flex", alignItems: "center", gap: 5, minWidth: 0 }}>
-          <Icon name={ic} size={13} style={{ color: col }} />
-          <span
-            className="ds-tabular"
-            style={{
-              font: "var(--text-tally-sm)",
-              fontSize: 14,
-              color: v == null ? "var(--text-subtle)" : "var(--text-strong)",
-            }}
-          >
-            {v == null ? "-" : `${pre}${fmt(v)}`}
-          </span>
-        </div>
-      ))}
-      <div
-        style={{
-          display: "flex",
-          alignItems: "center",
-          gap: "var(--space-4)",
-          justifySelf: "end",
-        }}
-      >
-        {status && (
-          <Badge tone={status.tone || "neutral"} dot={status.dot}>
-            {status.label}
-          </Badge>
-        )}
-        {actions}
       </div>
     </div>
   );

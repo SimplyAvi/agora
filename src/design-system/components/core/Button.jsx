@@ -3,7 +3,7 @@ import { Icon } from "./Icon.jsx";
 
 const SIZES = {
   sm: { h: "var(--control-h-sm)", px: 10, font: "var(--text-body-sm)", icon: 15, gap: 6 },
-  md: { h: "var(--control-h-md)", px: 14, font: "var(--text-body)", icon: 17, gap: 8 },
+  md: { h: "var(--control-h-md)", px: 14, font: "var(--text-body-md)", icon: 17, gap: 8 },
   lg: { h: "var(--control-h-lg)", px: 20, font: "var(--text-body-lg)", icon: 19, gap: 9 },
 };
 

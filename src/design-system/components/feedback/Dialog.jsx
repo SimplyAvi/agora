@@ -81,7 +81,7 @@ export function Dialog({
           </div>
           {onClose && <IconButton icon="x" label="Close" onClick={onClose} />}
         </header>
-        <div style={{ font: "var(--text-body)", color: "var(--text-body)" }}>{children}</div>
+        <div style={{ font: "var(--text-body-md)", color: "var(--text-body)" }}>{children}</div>
         {footer && (
           <footer
             style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-4)" }}

@@ -7,7 +7,7 @@ body {
   margin: 0;
   background: var(--surface-page);
   color: var(--text-body);
-  font: var(--text-body);
+  font: var(--text-body-md);
   -webkit-font-smoothing: antialiased;
 }
 a {
@@ -126,5 +126,39 @@ p {
   * {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
+  }
+}
+/* TeamRow lays its groups out here so a narrow card wraps the row instead of
+   spilling: inline-size containment makes the row itself the query container. */
+.ds-team-row {
+  container-type: inline-size;
+}
+.ds-team-row-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) auto auto;
+  grid-template-areas: "identity metrics status";
+  align-items: center;
+  gap: var(--space-6);
+}
+.ds-team-row-identity {
+  grid-area: identity;
+}
+.ds-team-row-metrics {
+  grid-area: metrics;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(min-content, 1fr));
+  align-items: center;
+  gap: var(--space-6);
+}
+.ds-team-row-status {
+  grid-area: status;
+  justify-self: end;
+}
+@container (max-width: 480px) {
+  .ds-team-row-layout {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "identity status"
+      "metrics metrics";
   }
 }

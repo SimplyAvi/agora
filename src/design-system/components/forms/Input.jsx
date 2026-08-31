@@ -65,7 +65,7 @@ export function Input({
             ? "var(--text-code)"
             : size === "lg"
               ? "var(--text-body-lg)"
-              : "var(--text-body)",
+              : "var(--text-body-md)",
           color: "var(--text-strong)",
           resize: multiline ? "vertical" : undefined,
         }}

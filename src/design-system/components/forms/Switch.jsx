@@ -44,7 +44,9 @@ export function Switch({ checked, onChange, label, size = "md", disabled, style,
         />
       </span>
       {label && (
-        <span style={{ font: "var(--text-body)", color: "var(--text-strong)" }}>{label}</span>
+        <span style={{ font: "var(--text-body-md)", color: "var(--text-strong)" }}>
+          {label}
+        </span>
       )}
     </label>
   );
