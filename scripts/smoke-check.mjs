@@ -17,9 +17,9 @@ const referenced = [...html.matchAll(/(?:src|href)="([^"]+)"/g)]
   .map((match) => match[1])
   .filter((value) => value.startsWith("/"));
 
-const bundles = referenced.filter((value) => value.startsWith("/assets/"));
+const bundles = referenced.filter((value) => /^\/assets\/[^/]+\.js$/.test(value));
 if (bundles.length === 0) {
-  throw new Error("built index.html does not reference any bundled app files");
+  throw new Error("built index.html does not reference an emitted app bundle");
 }
 
 const missing = referenced.filter((value) => !existsSync(join(distDir, value)));
@@ -28,5 +28,5 @@ if (missing.length > 0) {
 }
 
 console.log(
-  `Smoke check passed: ${referenced.length} referenced build files exist, including ${bundles.length} bundles.`,
+  `Smoke check passed: ${referenced.length} referenced build files exist, including ${bundles.length} app bundle${bundles.length === 1 ? "" : "s"}.`,
 );

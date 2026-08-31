@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import App from "./App.jsx";
@@ -65,6 +65,49 @@ describe("Agora MVP app", () => {
     fireEvent.click(screen.getByRole("button", { name: /They signed new laws/i }));
 
     expect(screen.getByRole("button", { name: /Lock in answer/i })).toBeEnabled();
+  });
+
+  it("allows one market move per scene and reopens the market on the next scene", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("tab", { name: /Student play/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Join Team/i }));
+
+    const scoutCard = screen.getByText("Scout the roads").closest(".choice-card");
+    fireEvent.click(within(scoutCard).getByRole("button"));
+
+    expect(screen.getByText("234 year tokens")).toBeInTheDocument();
+    expect(within(scoutCard).getByRole("button")).toHaveTextContent(/Locked this scene/i);
+    expect(within(scoutCard).getByRole("button")).toBeDisabled();
+
+    const shareCard = screen.getByText("Share a source clue").closest(".choice-card");
+    expect(within(shareCard).getByRole("button")).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /Next scene/i }));
+
+    const reopened = screen.getByText("Share a source clue").closest(".choice-card");
+    expect(within(reopened).getByRole("button")).toBeEnabled();
+    expect(screen.getByText("234 year tokens")).toBeInTheDocument();
+  });
+
+  it("stops Students from advancing the round while the room is paused", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("button", { name: /Pause/i }));
+    fireEvent.click(screen.getByRole("tab", { name: /Student play/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Join Team/i }));
+
+    expect(screen.getByRole("button", { name: /Next question/i })).toBeDisabled();
+    expect(screen.getByRole("button", { name: /Next scene/i })).toBeDisabled();
+  });
+
+  it("shows reward tiers against the Team's live year-token total", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("tab", { name: /Rewards/i }));
+
+    expect(screen.getByText("230 / 250")).toBeInTheDocument();
+    expect(screen.getByText("230 / 2,000")).toBeInTheDocument();
   });
 
   it("scores a question once even when the Team cycles back to it", () => {

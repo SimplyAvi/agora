@@ -401,15 +401,18 @@ function StudentPlay({
   setPlayerTally,
   questionAnswers,
   setQuestionAnswers,
+  marketMoves,
+  setMarketMoves,
 }) {
   const [joined, setJoined] = useState(false);
   const [joinCodeInput, setJoinCodeInput] = useState(JOIN_CODE);
   const [joinMessage, setJoinMessage] = useState("");
   const [mediaPlayed, setMediaPlayed] = useState(false);
-  const [marketMessage, setMarketMessage] = useState("No market choice locked yet.");
+  const [marketMessage, setMarketMessage] = useState("");
   const [roundKey, setRoundKey] = useState(0);
   const activeScene = scenes[activeSceneIndex];
   const activeQuestion = questions[activeQuestionIndex];
+  const sceneMove = marketMoves[activeScene.id];
   const rewardProgress = getRewardProgress(playerTally.yearTokens);
   const score = calculateTeamScore(playerTally);
 
@@ -429,12 +432,26 @@ function StudentPlay({
       return;
     }
 
+    if (sceneMove) {
+      setMarketMessage("This Team already locked a move for this scene.");
+      return;
+    }
+
     const result = applyMarketAction(playerTally, action);
-    setMarketMessage(
-      result.applied
-        ? `${action.label}: ${formatSignedDelta(action.delta)}. ${result.message}`
-        : result.message,
-    );
+
+    if (!result.applied) {
+      setMarketMessage(result.message);
+      return;
+    }
+
+    setMarketMoves((current) => ({
+      ...current,
+      [activeScene.id]: {
+        actionId: action.id,
+        summary: `${action.label}: ${formatSignedDelta(action.delta)}. ${result.message}`,
+      },
+    }));
+    setMarketMessage("");
     setPlayerTally(result.tally);
   }
 
@@ -457,7 +474,8 @@ function StudentPlay({
   function resetTeam() {
     setPlayerTally(initialPlayerTally);
     setQuestionAnswers({});
-    setMarketMessage("No market choice locked yet.");
+    setMarketMoves({});
+    setMarketMessage("");
     setRoundKey((value) => value + 1);
   }
 
@@ -548,14 +566,18 @@ function StudentPlay({
           eyebrow="Market choices"
           title="Choose one move"
           actions={
-            <Badge tone={frozen || paused ? "warning" : "live"} dot={!frozen && !paused}>
-              {paused ? "Paused" : frozen ? "Frozen" : "Open"}
+            <Badge
+              tone={frozen || paused ? "warning" : sceneMove ? "success" : "live"}
+              dot={!frozen && !paused && !sceneMove}
+            >
+              {paused ? "Paused" : frozen ? "Frozen" : sceneMove ? "Move locked" : "Open"}
             </Badge>
           }
         >
           <p className="small-copy">
-            Choices update fictional cash, debt, asset value, knowledge points, insight, and
-            reward progress. Real classroom versions would sync through a backend.
+            One move per scene. Choices update fictional cash, debt, asset value, knowledge
+            points, insight, and reward progress. Real classroom versions would sync through a
+            backend.
           </p>
           <div className="choice-grid">
             {marketActions.map((action) => {
@@ -580,19 +602,21 @@ function StudentPlay({
                   <p className="small-copy">{action.description}</p>
                   <Button
                     onClick={() => chooseMarket(action)}
-                    disabled={frozen || paused || !allowed}
+                    disabled={frozen || paused || Boolean(sceneMove) || !allowed}
                     size="sm"
                     variant={allowed ? "primary" : "secondary"}
                     tone={action.category === "Debt" ? "danger" : "default"}
                   >
-                    Lock choice
+                    {sceneMove?.actionId === action.id ? "Locked this scene" : "Lock choice"}
                   </Button>
                 </div>
               );
             })}
           </div>
           <Callout tone="info" title="Latest market tally">
-            {marketMessage}
+            {marketMessage ||
+              sceneMove?.summary ||
+              "No market choice locked yet for this scene."}
           </Callout>
         </Card>
 
@@ -631,6 +655,7 @@ function StudentPlay({
               onClick={() =>
                 setActiveSceneIndex((index) => clampIndex(index + 1, scenes.length))
               }
+              disabled={paused}
               variant="secondary"
               iconLeft="megaphone"
             >
@@ -780,7 +805,7 @@ function GradePlan() {
   );
 }
 
-function RewardsView() {
+function RewardsView({ playerTally }) {
   return (
     <section className="card-stack" aria-label="Reward tiers">
       <Card eyebrow="Year-long rewards" title="Bronze to Legendary path">
@@ -790,9 +815,9 @@ function RewardsView() {
               key={tier.id}
               tier={tier.id}
               rewards={tier.rewards}
-              progress={tier.min}
-              target={2000}
-              locked={tier.id !== "bronze"}
+              progress={playerTally.yearTokens}
+              target={tier.min}
+              locked={playerTally.yearTokens < tier.min}
             />
           ))}
         </div>
@@ -916,6 +941,7 @@ export default function App() {
   const [paused, setPaused] = useState(false);
   const [playerTally, setPlayerTally] = useState(initialPlayerTally);
   const [questionAnswers, setQuestionAnswers] = useState({});
+  const [marketMoves, setMarketMoves] = useState({});
 
   const activeViewContent = {
     teacher: (
@@ -944,11 +970,13 @@ export default function App() {
         setPlayerTally={setPlayerTally}
         questionAnswers={questionAnswers}
         setQuestionAnswers={setQuestionAnswers}
+        marketMoves={marketMoves}
+        setMarketMoves={setMarketMoves}
       />
     ),
     principal: <PrincipalOverview />,
     grades: <GradePlan />,
-    rewards: <RewardsView />,
+    rewards: <RewardsView playerTally={playerTally} />,
     tech: <TechNotesView />,
   };
 

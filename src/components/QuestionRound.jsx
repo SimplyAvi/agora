@@ -96,7 +96,7 @@ export function QuestionRound({
         >
           Lock in answer
         </Button>
-        <Button onClick={onNext} variant="secondary" iconRight="skip-forward">
+        <Button onClick={onNext} disabled={paused} variant="secondary" iconRight="skip-forward">
           Next question
         </Button>
         {preview && !revealed ? (
