@@ -29,6 +29,7 @@ import {
   teams,
 } from "./data/lesson.js";
 import {
+  MARKET_REQUIREMENT_MESSAGE,
   applyMarketAction,
   calculateTeamScore,
   canApplyMarketAction,
@@ -102,7 +103,9 @@ function SurfaceIntro({ onOpenTeacher, onOpenStudent }) {
   );
 }
 
-function SceneStage({ scene, activeQuestion, mediaPlayed, onPlayMedia, paused = false }) {
+function SceneStage({ scene, activeQuestion, paused = false }) {
+  const [mediaPlayed, setMediaPlayed] = useState(false);
+
   return (
     <section className="scene-stage">
       <div className="inline-actions" style={{ justifyContent: "space-between" }}>
@@ -131,7 +134,7 @@ function SceneStage({ scene, activeQuestion, mediaPlayed, onPlayMedia, paused = 
           <h3>{scene.mediaType}</h3>
           <p>{scene.soundCue}</p>
           <Button
-            onClick={onPlayMedia}
+            onClick={() => setMediaPlayed((value) => !value)}
             size="sm"
             iconLeft={mediaPlayed ? "rotate-ccw" : "play"}
           >
@@ -162,7 +165,6 @@ function TeacherConsole({
   playerTally,
 }) {
   const [selectedTeamId, setSelectedTeamId] = useState(teams[0].id);
-  const [mediaPlayed, setMediaPlayed] = useState(false);
   const activeScene = scenes[activeSceneIndex];
   const activeQuestion = questions[activeQuestionIndex];
   const teacherTeams = useMemo(
@@ -175,7 +177,6 @@ function TeacherConsole({
 
   function nextScene() {
     setActiveSceneIndex((index) => clampIndex(index + 1, scenes.length));
-    setMediaPlayed(false);
   }
 
   function nextQuestion() {
@@ -259,10 +260,9 @@ function TeacherConsole({
             </Button>
           </div>
           <SceneStage
+            key={activeScene.id}
             scene={activeScene}
             activeQuestion={activeQuestion}
-            mediaPlayed={mediaPlayed}
-            onPlayMedia={() => setMediaPlayed((value) => !value)}
             paused={paused}
           />
         </Card>
@@ -407,8 +407,6 @@ function StudentPlay({
   const [joined, setJoined] = useState(false);
   const [joinCodeInput, setJoinCodeInput] = useState(JOIN_CODE);
   const [joinMessage, setJoinMessage] = useState("");
-  const [mediaPlayed, setMediaPlayed] = useState(false);
-  const [marketMessage, setMarketMessage] = useState("");
   const [roundKey, setRoundKey] = useState(0);
   const activeScene = scenes[activeSceneIndex];
   const activeQuestion = questions[activeQuestionIndex];
@@ -427,20 +425,13 @@ function StudentPlay({
   }
 
   function chooseMarket(action) {
-    if (paused) {
-      setMarketMessage("The Game Master paused the room. Choices reopen on resume.");
-      return;
-    }
-
-    if (sceneMove) {
-      setMarketMessage("This Team already locked a move for this scene.");
+    if (paused || sceneMove) {
       return;
     }
 
     const result = applyMarketAction(playerTally, action);
 
     if (!result.applied) {
-      setMarketMessage(result.message);
       return;
     }
 
@@ -451,7 +442,6 @@ function StudentPlay({
         summary: `${action.label}: ${formatSignedDelta(action.delta)}. ${result.message}`,
       },
     }));
-    setMarketMessage("");
     setPlayerTally(result.tally);
   }
 
@@ -475,7 +465,6 @@ function StudentPlay({
     setPlayerTally(initialPlayerTally);
     setQuestionAnswers({});
     setMarketMoves({});
-    setMarketMessage("");
     setRoundKey((value) => value + 1);
   }
 
@@ -532,10 +521,9 @@ function StudentPlay({
         </Card>
 
         <SceneStage
+          key={activeScene.id}
           scene={activeScene}
           activeQuestion={activeQuestion}
-          mediaPlayed={mediaPlayed}
-          onPlayMedia={() => setMediaPlayed((value) => !value)}
           paused={paused}
         />
 
@@ -600,6 +588,7 @@ function StudentPlay({
                   </div>
                   <h3>{action.label}</h3>
                   <p className="small-copy">{action.description}</p>
+                  {allowed ? null : <p className="small-copy">{MARKET_REQUIREMENT_MESSAGE}</p>}
                   <Button
                     onClick={() => chooseMarket(action)}
                     disabled={frozen || paused || Boolean(sceneMove) || !allowed}
@@ -614,9 +603,7 @@ function StudentPlay({
             })}
           </div>
           <Callout tone="info" title="Latest market tally">
-            {marketMessage ||
-              sceneMove?.summary ||
-              "No market choice locked yet for this scene."}
+            {sceneMove?.summary ?? "No market choice locked yet for this scene."}
           </Callout>
         </Card>
 
@@ -815,7 +802,7 @@ function RewardsView({ playerTally }) {
               key={tier.id}
               tier={tier.id}
               rewards={tier.rewards}
-              progress={playerTally.yearTokens}
+              progress={Math.min(playerTally.yearTokens, tier.min)}
               target={tier.min}
               locked={playerTally.yearTokens < tier.min}
             />

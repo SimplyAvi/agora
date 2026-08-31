@@ -2,7 +2,20 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 
 import App from "./App.jsx";
-import { questions } from "./data/lesson.js";
+import { questions, rewardTiers } from "./data/lesson.js";
+
+function joinStudentPlay() {
+  fireEvent.click(screen.getByRole("tab", { name: /Student play/i }));
+  fireEvent.click(screen.getByRole("button", { name: /Join Team/i }));
+}
+
+function answerCorrectly(index) {
+  const question = questions[index];
+  const correct = question.choices.find((choice) => choice.id === question.correctChoiceId);
+
+  fireEvent.click(screen.getByText(correct.text).closest("button"));
+  fireEvent.click(screen.getByRole("button", { name: /Lock in answer/i }));
+}
 
 describe("Agora MVP app", () => {
   it("renders the main demo surfaces and opens the Student join flow", () => {
@@ -108,6 +121,50 @@ describe("Agora MVP app", () => {
 
     expect(screen.getByText("230 / 250")).toBeInTheDocument();
     expect(screen.getByText("230 / 2,000")).toBeInTheDocument();
+  });
+
+  it("starts each scene with its teaching moment unplayed", () => {
+    render(<App />);
+    joinStudentPlay();
+
+    fireEvent.click(screen.getByRole("button", { name: /Play teaching moment/i }));
+
+    expect(screen.getByRole("button", { name: /Replay moment/i })).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: /Next scene/i }));
+
+    expect(screen.getByRole("button", { name: /Play teaching moment/i })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Replay moment/i })).not.toBeInTheDocument();
+  });
+
+  it("keeps reward tier progress within each tier's own target", () => {
+    render(<App />);
+    joinStudentPlay();
+
+    answerCorrectly(0);
+    fireEvent.click(screen.getByRole("button", { name: /Next question/i }));
+    answerCorrectly(1);
+
+    fireEvent.click(screen.getByRole("tab", { name: /Rewards/i }));
+
+    const bronze = rewardTiers[0];
+    expect(screen.getByText(`${bronze.min} / ${bronze.min}`)).toBeInTheDocument();
+
+    screen.getAllByRole("progressbar").forEach((bar) => {
+      expect(Number(bar.getAttribute("aria-valuenow"))).toBeLessThanOrEqual(
+        Number(bar.getAttribute("aria-valuemax")),
+      );
+    });
+  });
+
+  it("explains why an unaffordable market choice is locked", () => {
+    render(<App />);
+    joinStudentPlay();
+
+    const repayCard = screen.getByText("Repay debt").closest(".choice-card");
+
+    expect(within(repayCard).getByRole("button")).toBeDisabled();
+    expect(repayCard).toHaveTextContent(/needs enough cash, debt, assets, or insight/i);
   });
 
   it("scores a question once even when the Team cycles back to it", () => {

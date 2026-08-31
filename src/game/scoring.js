@@ -39,6 +39,9 @@ export function applyDelta(tally, delta = {}) {
   return next;
 }
 
+export const MARKET_REQUIREMENT_MESSAGE =
+  "This Team needs enough cash, debt, assets, or insight before that move.";
+
 export function canApplyMarketAction(tally, action) {
   const normalized = normalizeTally(tally);
   const requirements = action.requires ?? {};
@@ -74,7 +77,7 @@ export function applyMarketAction(tally, action) {
     return {
       applied: false,
       tally: normalizeTally(tally),
-      message: "This Team needs enough cash, debt, assets, or insight before that move.",
+      message: MARKET_REQUIREMENT_MESSAGE,
     };
   }
 
