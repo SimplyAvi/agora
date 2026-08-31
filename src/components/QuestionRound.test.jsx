@@ -77,5 +77,6 @@ describe("QuestionRound", () => {
 
     expect(onAnswered).not.toHaveBeenCalled();
     expect(screen.getByText(/Round paused/i)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /They signed new laws/i })).toBeDisabled();
   });
 });

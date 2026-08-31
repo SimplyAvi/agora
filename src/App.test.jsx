@@ -45,6 +45,28 @@ describe("Agora MVP app", () => {
     expect(screen.getAllByText(/Paused/i).length).toBeGreaterThan(0);
   });
 
+  it("reopens the current question when the Team resets", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("tab", { name: /Student play/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Join Team/i }));
+
+    fireEvent.click(screen.getByRole("button", { name: /They signed new laws/i }));
+    fireEvent.click(screen.getByRole("button", { name: /Lock in answer/i }));
+
+    expect(screen.getByRole("button", { name: /Lock in answer/i })).toBeDisabled();
+
+    fireEvent.click(screen.getByRole("button", { name: /Reset Team/i }));
+
+    const round = screen.getByTestId("question-round");
+    expect(round).not.toHaveTextContent(/Tally update/i);
+    expect(round).not.toHaveTextContent(/Already scored/i);
+
+    fireEvent.click(screen.getByRole("button", { name: /They signed new laws/i }));
+
+    expect(screen.getByRole("button", { name: /Lock in answer/i })).toBeEnabled();
+  });
+
   it("scores a question once even when the Team cycles back to it", () => {
     render(<App />);
 

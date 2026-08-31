@@ -407,6 +407,7 @@ function StudentPlay({
   const [joinMessage, setJoinMessage] = useState("");
   const [mediaPlayed, setMediaPlayed] = useState(false);
   const [marketMessage, setMarketMessage] = useState("No market choice locked yet.");
+  const [roundKey, setRoundKey] = useState(0);
   const activeScene = scenes[activeSceneIndex];
   const activeQuestion = questions[activeQuestionIndex];
   const rewardProgress = getRewardProgress(playerTally.yearTokens);
@@ -457,6 +458,7 @@ function StudentPlay({
     setPlayerTally(initialPlayerTally);
     setQuestionAnswers({});
     setMarketMessage("No market choice locked yet.");
+    setRoundKey((value) => value + 1);
   }
 
   if (!joined) {
@@ -595,7 +597,7 @@ function StudentPlay({
         </Card>
 
         <QuestionRound
-          key={activeQuestion.id}
+          key={`${activeQuestion.id}-${roundKey}`}
           question={activeQuestion}
           index={activeQuestionIndex + 1}
           total={questions.length}
@@ -618,7 +620,7 @@ function StudentPlay({
           <p className="small-copy">
             Current tier: <strong>{rewardProgress.current.name}</strong>. Next target:{" "}
             {rewardProgress.next
-              ? `${rewardProgress.next.name} at ${rewardProgress.next.min}, ${Math.round(
+              ? `${rewardProgress.next.name} at ${rewardProgress.next.min}, ${Math.floor(
                   rewardProgress.progress,
                 )}% of the way there`
               : "top tier reached"}

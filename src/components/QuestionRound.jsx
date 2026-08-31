@@ -62,7 +62,8 @@ export function QuestionRound({
         revealed={revealed}
         correct={question.correctChoiceId}
         rationale={rationale}
-        onSelect={paused ? undefined : setSelected}
+        onSelect={setSelected}
+        disabled={paused}
         reward={`+${question.reward.correctDelta.knowledge ?? 0} knowledge`}
         style={compact ? { padding: "var(--space-6)" } : undefined}
       />

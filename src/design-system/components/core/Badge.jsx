@@ -10,6 +10,8 @@ const TONES = {
   insight: ["var(--insight-soft)", "var(--plum-600)"],
   success: ["var(--success-soft)", "var(--verdigris-700)"],
   danger: ["var(--danger-soft)", "var(--terracotta-700)"],
+  warning: ["var(--warning-soft)", "var(--brass-700)"],
+  info: ["var(--info-soft)", "var(--indigo-600)"],
   live: ["var(--terracotta-600)", "#fff"],
 };
 

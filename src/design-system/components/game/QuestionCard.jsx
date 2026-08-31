@@ -14,6 +14,7 @@ export function QuestionCard({
   rationale = {},
   onSelect,
   reward,
+  disabled,
   style,
   ...rest
 }) {
@@ -78,7 +79,7 @@ export function QuestionCard({
               letter={c.letter}
               selected={!revealed && selected === c.letter}
               state={isCorrect ? "correct" : isWrong ? "wrong" : "idle"}
-              disabled={revealed}
+              disabled={revealed || disabled}
               meta={c.meta}
               onClick={() => onSelect && onSelect(c.letter)}
             >
