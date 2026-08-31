@@ -36,10 +36,11 @@ The provided design system zip was read and selectively incorporated into the ap
 - Tokens and CSS: `src/design-system/tokens/` and `src/design-system/styles.css`
 - React components: `src/design-system/components/`
 - App icons: `public/assets/app-icons/`
+- Webfonts: `public/assets/fonts/`
 
 The MVP uses the design system's parchment surfaces, ink panels, brass primary actions, Verdigris knowledge feedback, Terracotta debt and risk styling, Plum insight and reward styling, rounded controls, cards, badges, progress bars, join code, Team rows, currency tallies, and question cards.
 
-The design system notes that its Lucide glyphs are vendored under the ISC license.
+The design system notes that its Lucide glyphs are vendored under the ISC license. Fredoka, Nunito, and IBM Plex Mono are self-hosted from `public/assets/fonts/` under the SIL Open Font License 1.1, so the app renders identically on filtered or offline classroom networks and no student device contacts a third-party font CDN.
 
 ## Getting started
 

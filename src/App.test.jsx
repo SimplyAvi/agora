@@ -229,3 +229,75 @@ describe("Agora MVP app", () => {
     expect(screen.getByText(/Current score is/i).textContent).toBe(scoreAfterFirstAnswer);
   });
 });
+
+describe("view switcher accessibility", () => {
+  it("names the rendered view panel after the selected tab", () => {
+    render(<App />);
+
+    expect(screen.getByRole("tabpanel", { name: /Teacher console/i })).toContainElement(
+      screen.getByRole("region", { name: /^Teacher console$/i }),
+    );
+
+    fireEvent.click(screen.getByRole("tab", { name: /Rewards/i }));
+
+    expect(screen.getByRole("tabpanel", { name: /Rewards/i })).toContainElement(
+      screen.getByRole("region", { name: /Reward tiers/i }),
+    );
+  });
+
+  it("keeps a single tab stop and moves selection with the arrow keys", () => {
+    render(<App />);
+
+    const teacherTab = screen.getByRole("tab", { name: /Teacher console/i });
+    const studentTab = screen.getByRole("tab", { name: /Student play/i });
+
+    expect(teacherTab).toHaveAttribute("tabindex", "0");
+    expect(studentTab).toHaveAttribute("tabindex", "-1");
+
+    teacherTab.focus();
+    fireEvent.keyDown(teacherTab, { key: "ArrowRight" });
+
+    expect(studentTab).toHaveFocus();
+    expect(studentTab).toHaveAttribute("aria-selected", "true");
+    expect(teacherTab).toHaveAttribute("tabindex", "-1");
+    expect(screen.getByRole("tabpanel", { name: /Student play/i })).toBeInTheDocument();
+
+    fireEvent.keyDown(studentTab, { key: "ArrowLeft" });
+
+    expect(teacherTab).toHaveFocus();
+    expect(teacherTab).toHaveAttribute("aria-selected", "true");
+  });
+
+  it("wraps arrow navigation and supports Home and End", () => {
+    render(<App />);
+
+    const teacherTab = screen.getByRole("tab", { name: /Teacher console/i });
+    const techTab = screen.getByRole("tab", { name: /Tech notes/i });
+
+    teacherTab.focus();
+    fireEvent.keyDown(teacherTab, { key: "ArrowLeft" });
+
+    expect(techTab).toHaveFocus();
+    expect(screen.getByRole("tabpanel", { name: /Tech notes/i })).toBeInTheDocument();
+
+    fireEvent.keyDown(techTab, { key: "Home" });
+
+    expect(teacherTab).toHaveFocus();
+    expect(screen.getByRole("tabpanel", { name: /Teacher console/i })).toBeInTheDocument();
+
+    fireEvent.keyDown(teacherTab, { key: "End" });
+
+    expect(techTab).toHaveFocus();
+  });
+
+  it("exposes the simulated QR code as a labelled image on the Student join card", () => {
+    render(<App />);
+
+    fireEvent.click(screen.getByRole("tab", { name: /Student play/i }));
+
+    const qr = screen.getByRole("img", { name: /Static QR code mock/i });
+
+    expect(qr).toBeInTheDocument();
+    expect(qr).toHaveAccessibleName("Static QR code mock");
+  });
+});

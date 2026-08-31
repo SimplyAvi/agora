@@ -201,8 +201,10 @@ function TeacherConsole({
         </label>
         <JoinCode code={JOIN_CODE} url={scenario.accessUrl} size="lg" />
         <div className="join-panel">
-          <div className="qr-mock" aria-label="Static QR code mock">
-            <span className="qr-center">A</span>
+          <div className="qr-mock" role="img" aria-label="Static QR code mock">
+            <span className="qr-center" aria-hidden="true">
+              A
+            </span>
           </div>
           <div>
             <h3>Student access</h3>
@@ -361,8 +363,10 @@ function JoinExperience({ joinCodeInput, setJoinCodeInput, onJoin, joinMessage }
   return (
     <Card eyebrow="Student access" title="Join the classroom session">
       <div className="join-panel">
-        <div className="qr-mock" aria-label="Static QR code mock">
-          <span className="qr-center">A</span>
+        <div className="qr-mock" role="img" aria-label="Static QR code mock">
+          <span className="qr-center" aria-hidden="true">
+            A
+          </span>
         </div>
         <div className="join-form">
           <p>
@@ -1019,10 +1023,26 @@ export default function App() {
           onOpenTeacher={() => setActiveView("teacher")}
           onOpenStudent={() => setActiveView("student")}
         />
-        <nav className="view-nav" aria-label="Demo views">
-          <Tabs items={VIEW_TABS} value={activeView} onChange={setActiveView} variant="pill" />
-        </nav>
-        {activeViewContent[activeView]}
+        <div className="view-nav">
+          <Tabs
+            items={VIEW_TABS}
+            value={activeView}
+            onChange={setActiveView}
+            variant="pill"
+            idPrefix="view"
+            panelId="view-panel"
+            aria-label="Demo views"
+          />
+        </div>
+        <div
+          id="view-panel"
+          className="view-panel"
+          role="tabpanel"
+          tabIndex={0}
+          aria-labelledby={`view-tab-${activeView}`}
+        >
+          {activeViewContent[activeView]}
+        </div>
         <DebriefBoard activeViewSetter={setActiveView} />
       </main>
     </div>

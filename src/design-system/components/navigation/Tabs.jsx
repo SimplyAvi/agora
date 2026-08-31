@@ -1,11 +1,50 @@
-import React from "react";
+import React, { useId, useRef } from "react";
 import { Icon } from "../core/Icon.jsx";
 
-export function Tabs({ items = [], value, onChange, variant = "underline", style, ...rest }) {
+export function Tabs({
+  items = [],
+  value,
+  onChange,
+  variant = "underline",
+  idPrefix,
+  panelId,
+  style,
+  ...rest
+}) {
   const pill = variant === "pill";
+  const fallbackPrefix = useId();
+  const prefix = idPrefix || fallbackPrefix;
+  const buttonRefs = useRef(new Map());
+
+  const tabs = items.map((raw) => (typeof raw === "string" ? { value: raw, label: raw } : raw));
+  const activeIndex = tabs.findIndex((it) => it.value === value);
+  const focusIndex = activeIndex >= 0 ? activeIndex : 0;
+
+  const moveTo = (index) => {
+    const next = tabs[(index + tabs.length) % tabs.length];
+    if (!next) return;
+    if (onChange) onChange(next.value);
+    const node = buttonRefs.current.get(next.value);
+    if (node) node.focus();
+  };
+
+  const onKeyDown = (event) => {
+    const keys = {
+      ArrowRight: () => moveTo(focusIndex + 1),
+      ArrowLeft: () => moveTo(focusIndex - 1),
+      Home: () => moveTo(0),
+      End: () => moveTo(tabs.length - 1),
+    };
+    const handler = keys[event.key];
+    if (!handler) return;
+    event.preventDefault();
+    handler();
+  };
+
   return (
     <div
       role="tablist"
+      onKeyDown={onKeyDown}
       {...rest}
       style={{
         display: "flex",
@@ -17,14 +56,21 @@ export function Tabs({ items = [], value, onChange, variant = "underline", style
         ...style,
       }}
     >
-      {items.map((raw) => {
-        const it = typeof raw === "string" ? { value: raw, label: raw } : raw;
+      {tabs.map((it, index) => {
         const on = it.value === value;
         return (
           <button
             key={it.value}
+            id={`${prefix}-tab-${it.value}`}
+            ref={(node) => {
+              if (node) buttonRefs.current.set(it.value, node);
+              else buttonRefs.current.delete(it.value);
+            }}
             role="tab"
+            type="button"
             aria-selected={on}
+            aria-controls={panelId}
+            tabIndex={index === focusIndex ? 0 : -1}
             onClick={() => onChange && onChange(it.value)}
             style={{
               display: "inline-flex",
