@@ -1,0 +1,10 @@
+/* SUBSTITUTION: the source repo (SimplyAvi/agora) ships no font binaries.
+   Fredoka (rounded, chunky display) + Nunito (rounded, friendly UI text) replace the earlier
+   editorial serif/sans pairing for a warmer, middle-school-appropriate feel. Numbers stay mono
+   for scannability. Replace with real brand webfonts when available. */
+@import url("https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:ital,wght@0,400;0,600;0,700;0,800;1,600&family=IBM+Plex+Mono:wght@500;600;700&display=swap");
+:root {
+  --font-display: "Fredoka", "Nunito", "Helvetica Neue", sans-serif;
+  --font-sans: "Nunito", "Helvetica Neue", Helvetica, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+}
