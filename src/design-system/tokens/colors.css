@@ -1,0 +1,97 @@
+:root {
+  /* Ink - cool slate neutrals, the "chalkboard & type" end of the palette */
+  --ink-900: #10161f;
+  --ink-800: #1b2532;
+  --ink-700: #2c3a4b;
+  --ink-600: #465768;
+  --ink-500: #6b7c8c;
+  --ink-400: #9aa8b4;
+  --ink-300: #c3ccd4;
+  --ink-200: #dfe5ea;
+  --ink-100: #eff2f5;
+  /* Parchment - warm paper surfaces */
+  --parchment-50: #fcfaf5;
+  --parchment-100: #f6f1e7;
+  --parchment-200: #ede5d6;
+  --parchment-300: #ddd1bc;
+  /* Brass - market money, rewards, primary accent. Bumped to a bright marigold for a playful pop. */
+  --brass-700: #9c5f0a;
+  --brass-600: #c97a12;
+  --brass-500: #f0a02c;
+  --brass-400: #ffc35c;
+  --brass-200: #ffe0a3;
+  --brass-100: #fff2dc;
+  /* Verdigris - knowledge points, correct answers. Bumped to a vivid grass-teal. */
+  --verdigris-700: #106b52;
+  --verdigris-600: #178563;
+  --verdigris-500: #22a374;
+  --verdigris-300: #84e3ba;
+  --verdigris-100: #dcf8ea;
+  /* Terracotta - debt, risk, incorrect, live events. Bumped to a warm coral. */
+  --terracotta-700: #a83f28;
+  --terracotta-600: #e1512f;
+  --terracotta-500: #ff7350;
+  --terracotta-300: #ffb49c;
+  --terracotta-100: #ffe6dc;
+  /* Plum - insight tokens, hints. Bumped to a friendly grape purple. */
+  --plum-600: #7a3fb5;
+  --plum-500: #9457d1;
+  --plum-300: #cea6ef;
+  --plum-100: #f2e5fc;
+  /* Indigo - collaboration points, teams. Bumped to a bright periwinkle. */
+  --indigo-600: #3a52d6;
+  --indigo-500: #5b74f3;
+  --indigo-300: #b2c0fb;
+  --indigo-100: #e9edff;
+
+  /* ── Semantic aliases ── */
+  --surface-page: var(--parchment-100);
+  --surface-card: #fff;
+  --surface-raised: var(--parchment-50);
+  --surface-sunken: var(--parchment-200);
+  --surface-inverse: var(--ink-900);
+  --surface-muted: var(--ink-100);
+  --text-body: var(--ink-800);
+  --text-strong: var(--ink-900);
+  --text-muted: var(--ink-600);
+  --text-subtle: #566776;
+  --text-inverse: var(--parchment-50);
+  --text-on-accent: var(--ink-900);
+  --text-link: var(--indigo-600);
+  --text-link-hover: var(--indigo-500);
+  --border-hairline: var(--ink-200);
+  --border-default: var(--ink-300);
+  --border-strong: var(--ink-700);
+  --border-warm: var(--parchment-300);
+  --accent: var(--brass-500);
+  --accent-hover: var(--brass-600);
+  --accent-press: var(--brass-700);
+  --accent-soft: var(--brass-100);
+  --focus-ring: var(--indigo-500);
+  /* Game economy semantics - one currency, one color, everywhere */
+  --money: var(--brass-600);
+  --money-soft: var(--brass-100);
+  --debt: var(--terracotta-700);
+  --debt-soft: var(--terracotta-100);
+  --knowledge: var(--verdigris-700);
+  --knowledge-soft: var(--verdigris-100);
+  --collab: var(--indigo-500);
+  --collab-soft: var(--indigo-100);
+  --insight: var(--plum-500);
+  --insight-soft: var(--plum-100);
+  /* Feedback */
+  --success: var(--verdigris-700);
+  --success-soft: var(--verdigris-100);
+  --danger: var(--terracotta-700);
+  --danger-soft: var(--terracotta-100);
+  --warning: var(--brass-600);
+  --warning-soft: var(--brass-100);
+  --info: var(--indigo-500);
+  --info-soft: var(--indigo-100);
+  /* Reward tiers */
+  --tier-bronze: #b9803f;
+  --tier-silver: #96a6b3;
+  --tier-gold: #f0a02c;
+  --tier-platinum: #3fb6c9;
+  --tier-legendary: #9457d1;
+}

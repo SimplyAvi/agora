@@ -1,0 +1,26 @@
+:root {
+  --space-0: 0;
+  --space-1: 2px;
+  --space-2: 4px;
+  --space-3: 6px;
+  --space-4: 8px;
+  --space-5: 12px;
+  --space-6: 16px;
+  --space-7: 20px;
+  --space-8: 24px;
+  --space-9: 32px;
+  --space-10: 40px;
+  --space-11: 56px;
+  --space-12: 72px;
+  --space-13: 96px;
+  --gutter-card: 20px;
+  --gutter-screen: 28px;
+  --gutter-section: 56px;
+  --control-h-sm: 30px;
+  --control-h-md: 38px;
+  --control-h-lg: 46px;
+  --hit-min: 44px;
+  --width-prose: 66ch;
+  --width-panel: 320px;
+  --width-sidebar: 248px;
+}
