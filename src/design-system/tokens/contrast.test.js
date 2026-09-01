@@ -5,7 +5,10 @@ import colorsCss from "./colors.css?raw";
 // the UI resolves through these custom properties. Parse it into a resolved
 // sRGB model and score the text/surface pairings against WCAG 2.1 SC 1.4.3.
 const declarations = Object.fromEntries(
-  [...colorsCss.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [name, value.trim()]),
+  [...colorsCss.matchAll(/--([\w-]+):\s*([^;]+);/g)].map(([, name, value]) => [
+    name,
+    value.trim(),
+  ]),
 );
 
 function token(name) {
@@ -46,11 +49,12 @@ const SURFACE_TOKENS = [
 ];
 
 describe("color token contrast", () => {
-  it.each(
-    TEXT_TOKENS.flatMap((text) => SURFACE_TOKENS.map((surface) => [text, surface])),
-  )("%s on %s meets WCAG AA for body text", (text, surface) => {
-    expect(contrast(text, surface)).toBeGreaterThanOrEqual(4.5);
-  });
+  it.each(TEXT_TOKENS.flatMap((text) => SURFACE_TOKENS.map((surface) => [text, surface])))(
+    "%s on %s meets WCAG AA for body text",
+    (text, surface) => {
+      expect(contrast(text, surface)).toBeGreaterThanOrEqual(4.5);
+    },
+  );
 
   it("keeps the locked reward tier range caption readable", () => {
     // RewardTier renders its range caption as --text-subtle on --surface-sunken.

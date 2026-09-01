@@ -17,7 +17,7 @@ The original product requirements document is preserved in `docs/PRD.md`.
 - 12 multiple-choice questions. Each answer choice includes an explanation for why it is correct, incorrect, or misleading.
 - Fictional market mechanics for cash, debt, assets, knowledge points, collaboration, insight tokens, year tokens, Team score, and reward progress.
 - Technical notes inside the app for web-first delivery, VPS hosting, browser access for non-iPhone Students, and iOS later.
-- Tests for scoring, tally updates, question feedback, component behavior, and a build smoke check.
+- Tests for scoring, tally updates, question feedback, component behavior, color token contrast, and a build smoke check.
 
 ## Stack
 
@@ -39,6 +39,8 @@ The provided design system zip was read and selectively incorporated into the ap
 - Webfonts: `public/assets/fonts/`
 
 The MVP uses the design system's parchment surfaces, ink panels, brass primary actions, Verdigris knowledge feedback, Terracotta debt and risk styling, Plum insight and reward styling, rounded controls, cards, badges, progress bars, join code, Team rows, currency tallies, and question cards.
+
+The palette keeps that visual direction but was darkened where classroom projection needed it, so primary controls, nav tabs, status badges, and eyebrow text meet the WCAG AA 4.5:1 text contrast ratio. `npm run test` includes a contrast check over the color tokens, so a later palette edit that drops below AA fails the suite.
 
 The design system notes that its Lucide glyphs are vendored under the ISC license. Fredoka, Nunito, and IBM Plex Mono are self-hosted from `public/assets/fonts/` under the SIL Open Font License 1.1, so the app renders identically on filtered or offline classroom networks and no student device contacts a third-party font CDN.
 
